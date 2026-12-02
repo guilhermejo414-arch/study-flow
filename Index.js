@@ -1,15 +1,11 @@
 
-/* =================================
-   STUDYFLOW - JAVASCRIPT
-   Sistema de organização escolar
-================================= */
+/* =====================================
+   STUDYFLOW - SISTEMA PRINCIPAL
+===================================== */
 
-// 1. ARMAZENAMENTO
-const STORAGE = {
-    tasks: "studyflow_tasks",
-    subjects: "studyflow_subjects",
-    theme: "studyflow_theme"
-};
+// ELEMENTOS E ARMAZENAMENTO
+
+const getElement = (id) => document.getElementById(id);
 
 function loadData(key) {
     try {
@@ -23,36 +19,53 @@ function saveData(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
 }
 
-// 2. DADOS DO SISTEMA
-let tasks = loadData(STORAGE.tasks);
-let subjects = loadData(STORAGE.subjects);
+let tasks = loadData("studyflow_tasks");
+let subjects = loadData("studyflow_subjects");
 
-// 3. ELEMENTOS HTML
-const taskForm = document.getElementById("taskForm");
-const taskInput = document.getElementById("taskInput");
-const taskDate = document.getElementById("taskDate");
-const taskPriority = document.getElementById("taskPriority");
-const taskList = document.getElementById("taskList");
 
-const subjectForm = document.getElementById("subjectForm");
-const subjectInput = document.getElementById("subjectInput");
-const subjectList = document.getElementById("subjectList");
+// =====================================
+// 1. NAVEGAÇÃO
+// =====================================
 
-// 4. GERENCIADOR DE TAREFAS
+function navigateTo(sectionName) {
+    document.querySelectorAll("[data-section]").forEach(section => {
+        section.hidden = section.dataset.section !== sectionName;
+    });
+
+    document.querySelectorAll("[data-section-target]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.sectionTarget === sectionName
+        );
+    });
+}
+
+document.querySelectorAll("[data-section-target]").forEach(button => {
+    button.addEventListener("click", () => {
+        navigateTo(button.dataset.sectionTarget);
+    });
+});
+
+
+// =====================================
+// 2. SISTEMA DE TAREFAS
+// =====================================
+
 function addTask(name, date, priority) {
     if (!name.trim()) return;
 
     const task = {
-        id: Date.now(),
+        id: Date.now() + Math.random(),
         name: name.trim(),
-        date: date || "",
-        priority: priority || "normal",
+        date,
+        priority,
         completed: false
     };
 
     tasks.push(task);
 
-    saveData(STORAGE.tasks, tasks);
+    saveData("studyflow_tasks", tasks);
+
     renderTasks();
     updateDashboard();
 }
@@ -60,16 +73,14 @@ function addTask(name, date, priority) {
 function completeTask(id) {
     tasks = tasks.map(task => {
         if (task.id === id) {
-            return {
-                ...task,
-                completed: !task.completed
-            };
+            task.completed = !task.completed;
         }
 
         return task;
     });
 
-    saveData(STORAGE.tasks, tasks);
+    saveData("studyflow_tasks", tasks);
+
     renderTasks();
     updateDashboard();
 }
@@ -77,115 +88,202 @@ function completeTask(id) {
 function deleteTask(id) {
     tasks = tasks.filter(task => task.id !== id);
 
-    saveData(STORAGE.tasks, tasks);
+    saveData("studyflow_tasks", tasks);
+
     renderTasks();
     updateDashboard();
 }
 
-// 5. MOSTRAR TAREFAS
-function renderTasks() {
-    if (!taskList) return;
 
-    taskList.replaceChildren();
+// CRIAR ELEMENTOS DE FORMA SEGURA
 
-    if (tasks.length === 0) {
-        const message = document.createElement("p");
-        message.textContent = "Nenhuma tarefa cadastrada.";
-        taskList.appendChild(message);
-        return;
+function createTaskElement(task) {
+    const item = document.createElement("li");
+
+    item.className = "task-item";
+
+    if (task.completed) {
+        item.classList.add("completed");
     }
 
-    tasks.forEach(task => {
-        const item = document.createElement("li");
-        item.className = "task-item";
+    const information = document.createElement("div");
 
-        const name = document.createElement("span");
-        name.textContent = task.name;
+    const name = document.createElement("p");
+    name.className = "task-name";
+    name.textContent = task.name;
 
-        if (task.completed) {
-            name.style.textDecoration = "line-through";
-        }
+    const details = document.createElement("span");
+    details.className = "task-details";
 
-        const details = document.createElement("small");
-        details.textContent =
-            `${task.date ? "Prazo: " + task.date : "Sem prazo"} | Prioridade: ${task.priority}`;
+    const dateText = task.date
+        ? `Prazo: ${task.date}`
+        : "Sem prazo";
 
-        const completeButton = document.createElement("button");
-        completeButton.textContent =
-            task.completed ? "Reabrir" : "Concluir";
+    details.textContent =
+        `${dateText} • Prioridade: ${task.priority}`;
 
-        completeButton.addEventListener("click", () => {
-            completeTask(task.id);
-        });
+    information.append(name, details);
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Excluir";
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
 
-        deleteButton.addEventListener("click", () => {
-            deleteTask(task.id);
-        });
+    const completeButton = document.createElement("button");
+    completeButton.className = "small-button";
+    completeButton.textContent = task.completed
+        ? "Reabrir"
+        : "Concluir";
 
-        item.append(name, details, completeButton, deleteButton);
-        taskList.appendChild(item);
+    completeButton.addEventListener("click", () => {
+        completeTask(task.id);
     });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "small-button delete-button";
+    deleteButton.textContent = "Excluir";
+
+    deleteButton.addEventListener("click", () => {
+        deleteTask(task.id);
+    });
+
+    actions.append(completeButton, deleteButton);
+    item.append(information, actions);
+
+    return item;
 }
 
-// 6. FORMULÁRIO DE TAREFAS
-if (taskForm) {
-    taskForm.addEventListener("submit", event => {
-        event.preventDefault();
 
-        addTask(
-            taskInput.value,
-            taskDate?.value,
-            taskPriority?.value
-        );
+// MOSTRAR TAREFAS
 
-        taskForm.reset();
+function renderTasks() {
+    const list = getElement("taskList");
+    const recentList = getElement("recentTasks");
+
+    if (!list || !recentList) return;
+
+    list.replaceChildren();
+    recentList.replaceChildren();
+
+    const sortedTasks = [...tasks].sort((a, b) => {
+        return Number(a.completed) - Number(b.completed);
     });
+
+    if (sortedTasks.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = "Nenhuma tarefa cadastrada.";
+
+        list.appendChild(message);
+        recentList.appendChild(message.cloneNode(true));
+    } else {
+        sortedTasks.forEach(task => {
+            list.appendChild(createTaskElement(task));
+        });
+
+        sortedTasks.slice(-4).reverse().forEach(task => {
+            const item = document.createElement("div");
+            item.className = "recent-item";
+
+            const name = document.createElement("span");
+            name.className = "task-name";
+            name.textContent = task.name;
+
+            const status = document.createElement("span");
+            status.className = "task-details";
+            status.textContent = task.completed
+                ? "Concluída"
+                : "Pendente";
+
+            item.append(name, status);
+            recentList.appendChild(item);
+        });
+    }
+
+    const count = getElement("taskCount");
+
+    if (count) {
+        count.textContent =
+            `${tasks.length} ${tasks.length === 1 ? "tarefa" : "tarefas"}`;
+    }
 }
 
-// 7. GERENCIADOR DE MATÉRIAS
+
+// FORMULÁRIO DE TAREFAS
+
+getElement("taskForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    addTask(
+        getElement("taskInput").value,
+        getElement("taskDate").value,
+        getElement("taskPriority").value
+    );
+
+    event.target.reset();
+});
+
+
+// =====================================
+// 3. SISTEMA DE MATÉRIAS
+// =====================================
+
 function addSubject(name) {
     if (!name.trim()) return;
 
-    const subject = {
-        id: Date.now(),
+    const alreadyExists = subjects.some(subject =>
+        subject.name.toLowerCase() === name.trim().toLowerCase()
+    );
+
+    if (alreadyExists) {
+        alert("Essa matéria já foi cadastrada.");
+        return;
+    }
+
+    subjects.push({
+        id: Date.now() + Math.random(),
         name: name.trim()
-    };
+    });
 
-    subjects.push(subject);
+    saveData("studyflow_subjects", subjects);
 
-    saveData(STORAGE.subjects, subjects);
     renderSubjects();
+    updateDashboard();
 }
 
 function deleteSubject(id) {
     subjects = subjects.filter(subject => subject.id !== id);
 
-    saveData(STORAGE.subjects, subjects);
+    saveData("studyflow_subjects", subjects);
+
     renderSubjects();
+    updateDashboard();
 }
 
 function renderSubjects() {
-    if (!subjectList) return;
+    const list = getElement("subjectList");
 
-    subjectList.replaceChildren();
+    if (!list) return;
+
+    list.replaceChildren();
 
     if (subjects.length === 0) {
         const message = document.createElement("p");
+        message.className = "empty-message";
         message.textContent = "Nenhuma matéria cadastrada.";
-        subjectList.appendChild(message);
+
+        list.appendChild(message);
         return;
     }
 
     subjects.forEach(subject => {
         const item = document.createElement("li");
+        item.className = "subject-item";
 
         const name = document.createElement("span");
+        name.className = "subject-name";
         name.textContent = subject.name;
 
         const button = document.createElement("button");
+        button.className = "small-button delete-button";
         button.textContent = "Excluir";
 
         button.addEventListener("click", () => {
@@ -193,107 +291,110 @@ function renderSubjects() {
         });
 
         item.append(name, button);
-        subjectList.appendChild(item);
+        list.appendChild(item);
     });
 }
 
-// 8. FORMULÁRIO DE MATÉRIAS
-if (subjectForm) {
-    subjectForm.addEventListener("submit", event => {
-        event.preventDefault();
+getElement("subjectForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-        addSubject(subjectInput.value);
-        subjectForm.reset();
-    });
-}
+    addSubject(getElement("subjectInput").value);
 
-// 9. DASHBOARD E ESTATÍSTICAS
+    event.target.reset();
+});
+
+
+// =====================================
+// 4. DASHBOARD
+// =====================================
+
 function updateDashboard() {
     const total = tasks.length;
-    const completed = tasks.filter(task => task.completed).length;
+
+    const completed = tasks.filter(task =>
+        task.completed
+    ).length;
+
     const pending = total - completed;
 
-    const totalElement = document.getElementById("totalTasks");
-    const completedElement = document.getElementById("completedTasks");
-    const pendingElement = document.getElementById("pendingTasks");
-
-    if (totalElement) totalElement.textContent = total;
-    if (completedElement) completedElement.textContent = completed;
-    if (pendingElement) pendingElement.textContent = pending;
-
-    const percentage = total
+    const percentage = total > 0
         ? Math.round((completed / total) * 100)
         : 0;
 
-    const progressElement = document.getElementById("studyProgress");
+    getElement("totalTasks").textContent = total;
+    getElement("completedTasks").textContent = completed;
+    getElement("pendingTasks").textContent = pending;
+    getElement("totalSubjects").textContent = subjects.length;
 
-    if (progressElement) {
-        progressElement.textContent = percentage + "%";
-    }
+    getElement("studyProgress").textContent =
+        `${percentage}%`;
+
+    const degrees = percentage * 3.6;
+
+    getElement("progressCircle").style.background =
+        `conic-gradient(
+            var(--primary) ${degrees}deg,
+            var(--surface-hover) ${degrees}deg
+        )`;
 }
 
-// 10. NAVEGAÇÃO DO MENU
-document.querySelectorAll("[data-section-target]").forEach(button => {
-    button.addEventListener("click", () => {
-        const target = button.dataset.sectionTarget;
 
-        document.querySelectorAll("[data-section]").forEach(section => {
-            section.hidden = section.dataset.section !== target;
-        });
+// =====================================
+// 5. TEMA CLARO E ESCURO
+// =====================================
 
-        document.querySelectorAll("[data-section-target]").forEach(link => {
-            link.classList.toggle("active", link === button);
-        });
-    });
-});
-
-// 11. TEMA CLARO E ESCURO
 function applyTheme(theme) {
-    document.body.classList.toggle("light-mode", theme === "light");
+    document.body.classList.toggle(
+        "light-mode",
+        theme === "light"
+    );
 
-    localStorage.setItem(STORAGE.theme, theme);
+    localStorage.setItem("studyflow_theme", theme);
 }
 
-const savedTheme = localStorage.getItem(STORAGE.theme) || "dark";
+const savedTheme =
+    localStorage.getItem("studyflow_theme") || "dark";
+
 applyTheme(savedTheme);
 
 document.querySelectorAll("[data-theme-toggle]").forEach(button => {
     button.addEventListener("click", () => {
-        const currentTheme =
-            document.body.classList.contains("light-mode")
-                ? "light"
-                : "dark";
+        const isLight =
+            document.body.classList.contains("light-mode");
 
-        applyTheme(currentTheme === "dark" ? "light" : "dark");
+        applyTheme(isLight ? "dark" : "light");
     });
 });
 
-// 12. TEMPORIZADOR POMODORO
+
+// =====================================
+// 6. POMODORO
+// =====================================
+
 let pomodoroSeconds = 25 * 60;
 let pomodoroInterval = null;
 
 function updatePomodoroDisplay() {
-    const display = document.getElementById("pomodoroDisplay");
-    if (!display) return;
-
     const minutes = Math.floor(pomodoroSeconds / 60);
     const seconds = pomodoroSeconds % 60;
 
-    display.textContent =
+    getElement("pomodoroDisplay").textContent =
         `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 function startPomodoro() {
-    if (pomodoroInterval) return;
+    if (pomodoroInterval !== null) return;
+
+    if (pomodoroSeconds <= 0) return;
 
     pomodoroInterval = setInterval(() => {
-        if (pomodoroSeconds > 0) {
-            pomodoroSeconds--;
-            updatePomodoroDisplay();
-        } else {
-            clearInterval(pomodoroInterval);
-            pomodoroInterval = null;
-            alert("Tempo de estudo concluído!");
+        pomodoroSeconds--;
+
+        updatePomodoroDisplay();
+
+        if (pomodoroSeconds <= 0) {
+            pausePomodoro();
+            alert("Parabéns! Sua sessão de estudo terminou.");
         }
     }, 1000);
 }
@@ -305,27 +406,42 @@ function pausePomodoro() {
 
 function resetPomodoro() {
     pausePomodoro();
+
     pomodoroSeconds = 25 * 60;
+
     updatePomodoroDisplay();
 }
 
-document.getElementById("pomodoroStart")
-    ?.addEventListener("click", startPomodoro);
+getElement("pomodoroStart").addEventListener(
+    "click",
+    startPomodoro
+);
 
-document.getElementById("pomodoroPause")
-    ?.addEventListener("click", pausePomodoro);
+getElement("pomodoroPause").addEventListener(
+    "click",
+    pausePomodoro
+);
 
-document.getElementById("pomodoroReset")
-    ?.addEventListener("click", resetPomodoro);
+getElement("pomodoroReset").addEventListener(
+    "click",
+    resetPomodoro
+);
 
-// 13. INICIALIZAÇÃO
+
+// =====================================
+// 7. INICIALIZAÇÃO DO SISTEMA
+// =====================================
+
 function initStudyFlow() {
+    navigateTo("dashboard");
+
     renderTasks();
     renderSubjects();
+
     updateDashboard();
     updatePomodoroDisplay();
 
     console.log("StudyFlow iniciado com sucesso!");
 }
 
-document.addEventListener("DOMContentLoaded", initStudyFlow);
+initStudyFlow();
