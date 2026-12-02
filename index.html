@@ -1,169 +1,355 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>StudyFlow | Painel de Estudos</title>
+    <meta name="description" content="StudyFlow - Organize seus estudos, tarefas e matérias.">
+
+    <title>StudyFlow | Painel do Estudante</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+
+    <script src="./js/script.js" defer></script>
 </head>
 
 <body>
 
-    <div class="container">
+    <div class="app">
 
         <!-- MENU LATERAL -->
         <aside class="sidebar">
 
-            <div class="logo">
+            <a href="#" class="logo">
                 <span class="logo-icon">S</span>
-                <h2>StudyFlow</h2>
+                <span>StudyFlow</span>
+            </a>
+
+            <div class="menu-group">
+                <p class="menu-label">MENU PRINCIPAL</p>
+
+                <nav class="navigation">
+
+                    <button class="nav-link active"
+                        data-section-target="dashboard">
+                        <span>▦</span>
+                        Visão geral
+                    </button>
+
+                    <button class="nav-link"
+                        data-section-target="tasks">
+                        <span>✓</span>
+                        Minhas tarefas
+                    </button>
+
+                    <button class="nav-link"
+                        data-section-target="subjects">
+                        <span>▤</span>
+                        Matérias
+                    </button>
+
+                    <button class="nav-link"
+                        data-section-target="pomodoro">
+                        <span>◷</span>
+                        Pomodoro
+                    </button>
+
+                </nav>
             </div>
 
-            <p class="menu-title">MENU PRINCIPAL</p>
+            <div class="sidebar-bottom">
+                <div class="sidebar-message">
+                    <span>✦</span>
+                    <p>Pequenos passos levam a grandes conquistas.</p>
+                </div>
 
-            <nav>
-                <a href="#" class="nav-link active">
-                    <span>▦</span> Visão geral
-                </a>
-
-                <a href="#" class="nav-link">
-                    <span>▤</span> Minhas matérias
-                </a>
-
-                <a href="#" class="nav-link">
-                    <span>✓</span> Tarefas
-                </a>
-
-                <a href="#" class="nav-link">
-                    <span>▦</span> Calendário
-                </a>
-
-                <a href="#" class="nav-link">
-                    <span>◷</span> Meu progresso
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <p>Seu futuro começa hoje.</p>
-                <span>StudyFlow © 2026</span>
+                <button class="theme-button" data-theme-toggle>
+                    ◐ Alternar tema
+                </button>
             </div>
 
         </aside>
+
 
         <!-- CONTEÚDO PRINCIPAL -->
         <main class="main-content">
 
             <header class="topbar">
+
                 <div>
-                    <p class="welcome">SEU ESPAÇO DE APRENDIZADO</p>
+                    <p class="topbar-subtitle">SEU ESPAÇO DE ESTUDOS</p>
                     <h1>Olá, estudante! 👋</h1>
                 </div>
 
                 <div class="profile">
-                    <div class="avatar">E</div>
-                    <span>Estudante</span>
+                    <div class="avatar">SF</div>
+                    <div>
+                        <strong>Estudante</strong>
+                        <span>Minha conta</span>
+                    </div>
                 </div>
+
             </header>
 
-            <!-- APRESENTAÇÃO -->
-            <section class="hero">
-                <div>
-                    <span class="hero-tag">✦ ORGANIZE SUA ROTINA</span>
-                    <h2>Transforme seus estudos<br>em conquistas.</h2>
-                    <p>
-                        Organize suas tarefas, acompanhe seu progresso
-                        e tenha controle da sua jornada acadêmica.
+
+            <!-- DASHBOARD -->
+            <section class="page-section" data-section="dashboard">
+
+                <div class="welcome-card">
+                    <div>
+                        <span class="welcome-tag">SEU PROGRESSO COMEÇA AQUI</span>
+
+                        <h2>Organize seus estudos.<br>
+                            Alcance seus objetivos.</h2>
+
+                        <p>Planeje suas atividades e acompanhe sua evolução.</p>
+
+                        <button class="primary-button"
+                            data-section-target="tasks">
+                            Ver minhas tarefas →
+                        </button>
+                    </div>
+
+                    <div class="welcome-decoration">✦</div>
+                </div>
+
+
+                <!-- ESTATÍSTICAS -->
+                <div class="section-heading">
+                    <div>
+                        <h2>Visão geral</h2>
+                        <p>Acompanhe suas atividades.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-icon purple">▤</div>
+                        <span>Total de tarefas</span>
+                        <strong id="totalTasks">0</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon green">✓</div>
+                        <span>Concluídas</span>
+                        <strong id="completedTasks">0</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon orange">◷</div>
+                        <span>Pendentes</span>
+                        <strong id="pendingTasks">0</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon blue">▦</div>
+                        <span>Matérias</span>
+                        <strong id="totalSubjects">0</strong>
+                    </article>
+
+                </div>
+
+
+                <!-- PROGRESSO -->
+                <div class="content-grid">
+
+                    <article class="panel progress-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Seu progresso</h3>
+                                <p>Conclusão das tarefas</p>
+                            </div>
+                        </div>
+
+                        <div class="progress-content">
+                            <div class="progress-circle" id="progressCircle">
+                                <span id="studyProgress">0%</span>
+                            </div>
+
+                            <p>Continue avançando nos seus estudos!</p>
+                        </div>
+                    </article>
+
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Tarefas recentes</h3>
+                                <p>Suas últimas atividades</p>
+                            </div>
+
+                            <button class="text-button"
+                                data-section-target="tasks">
+                                Ver todas →
+                            </button>
+                        </div>
+
+                        <div id="recentTasks" class="recent-list">
+                            <p class="empty-message">
+                                Nenhuma tarefa cadastrada.
+                            </p>
+                        </div>
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- TAREFAS -->
+            <section class="page-section" data-section="tasks" hidden>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Minhas tarefas</h2>
+                        <p>Organize suas atividades escolares.</p>
+                    </div>
+                </div>
+
+                <article class="panel">
+
+                    <form id="taskForm" class="task-form">
+
+                        <div class="form-group">
+                            <label for="taskInput">Nome da tarefa</label>
+                            <input
+                                id="taskInput"
+                                type="text"
+                                placeholder="Ex.: Estudar matemática"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskDate">Prazo</label>
+                            <input id="taskDate" type="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskPriority">Prioridade</label>
+
+                            <select id="taskPriority">
+                                <option value="normal">Normal</option>
+                                <option value="alta">Alta</option>
+                                <option value="baixa">Baixa</option>
+                            </select>
+                        </div>
+
+                        <button class="primary-button" type="submit">
+                            + Adicionar
+                        </button>
+
+                    </form>
+
+                    <div class="list-heading">
+                        <h3>Lista de atividades</h3>
+                        <span id="taskCount">0 tarefas</span>
+                    </div>
+
+                    <ul id="taskList" class="task-list"></ul>
+
+                </article>
+
+            </section>
+
+
+            <!-- MATÉRIAS -->
+            <section class="page-section" data-section="subjects" hidden>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Minhas matérias</h2>
+                        <p>Organize suas disciplinas escolares.</p>
+                    </div>
+                </div>
+
+                <article class="panel">
+
+                    <form id="subjectForm" class="subject-form">
+
+                        <div class="form-group">
+                            <label for="subjectInput">Nome da matéria</label>
+
+                            <input
+                                id="subjectInput"
+                                type="text"
+                                placeholder="Ex.: Matemática"
+                                required
+                            >
+                        </div>
+
+                        <button class="primary-button" type="submit">
+                            + Adicionar matéria
+                        </button>
+
+                    </form>
+
+                    <div class="list-heading">
+                        <h3>Disciplinas cadastradas</h3>
+                    </div>
+
+                    <ul id="subjectList" class="subject-list"></ul>
+
+                </article>
+
+            </section>
+
+
+            <!-- POMODORO -->
+            <section class="page-section" data-section="pomodoro" hidden>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Pomodoro</h2>
+                        <p>Organize seu tempo de concentração.</p>
+                    </div>
+                </div>
+
+                <article class="panel pomodoro-panel">
+
+                    <span class="pomodoro-label">TEMPO DE ESTUDO</span>
+
+                    <div id="pomodoroDisplay" class="timer">
+                        25:00
+                    </div>
+
+                    <p class="pomodoro-description">
+                        Concentre-se em uma atividade de cada vez.
                     </p>
-                    <button class="primary-button">
-                        Começar agora →
-                    </button>
-                </div>
-            </section>
 
-            <!-- ESTATÍSTICAS -->
-            <section class="stats">
+                    <div class="timer-actions">
+                        <button id="pomodoroStart" class="primary-button">
+                            Iniciar
+                        </button>
 
-                <div class="stat-card">
-                    <span>📚</span>
-                    <p>Matérias</p>
-                    <h2>06</h2>
-                    <small>Disciplinas cadastradas</small>
-                </div>
+                        <button id="pomodoroPause" class="secondary-button">
+                            Pausar
+                        </button>
 
-                <div class="stat-card">
-                    <span>📝</span>
-                    <p>Tarefas pendentes</p>
-                    <h2>04</h2>
-                    <small>Atividades para concluir</small>
-                </div>
+                        <button id="pomodoroReset" class="secondary-button">
+                            Reiniciar
+                        </button>
+                    </div>
 
-                <div class="stat-card">
-                    <span>✓</span>
-                    <p>Concluídas</p>
-                    <h2>12</h2>
-                    <small>Atividades finalizadas</small>
-                </div>
+                </article>
 
             </section>
 
-            <!-- ÁREA INFERIOR -->
-            <section class="dashboard-grid">
 
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3>Minhas atividades</h3>
-                        <a href="#">Ver todas</a>
-                    </div>
-
-                    <div class="task">
-                        <div>
-                            <strong>Estudar Matemática</strong>
-                            <p>Revisar funções</p>
-                        </div>
-                        <span class="status pending">Pendente</span>
-                    </div>
-
-                    <div class="task">
-                        <div>
-                            <strong>Trabalho de História</strong>
-                            <p>Finalizar pesquisa</p>
-                        </div>
-                        <span class="status done">Concluído</span>
-                    </div>
-
-                    <div class="task">
-                        <div>
-                            <strong>Revisão de Biologia</strong>
-                            <p>Estudar genética</p>
-                        </div>
-                        <span class="status pending">Pendente</span>
-                    </div>
-                </div>
-
-                <div class="panel progress-panel">
-                    <h3>Seu progresso</h3>
-                    <p>Continue avançando!</p>
-
-                    <div class="progress-circle">
-                        <span>75%</span>
-                    </div>
-
-                    <small>Meta semanal de estudos</small>
-                </div>
-
-            </section>
-
-            <footer>
-                Desenvolvido com dedicação por StudyFlow.
+            <footer class="footer">
+                <p>StudyFlow © 2026 — Organização para sua evolução.</p>
             </footer>
 
         </main>
 
     </div>
-
-    <script src="js/script.js"></script>
 
 </body>
 </html>
